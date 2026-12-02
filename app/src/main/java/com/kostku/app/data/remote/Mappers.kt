@@ -89,7 +89,8 @@ fun TenantDto.toEntity(): TenantEntity = TenantEntity(
     roomId = roomId,
     entryDate = ApiDates.dateToMillis(entryDate) ?: 0L,
     monthlyRate = monthlyRate,
-    active = active
+    active = active,
+    photoUrl = photoUrl
 )
 
 /**

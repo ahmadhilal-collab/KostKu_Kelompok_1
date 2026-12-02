@@ -82,6 +82,9 @@ dependencies {
 
     // Memuat foto kamar / fasilitas (dipakai mulai Milestone 2)
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Deteksi wajah (offline, di HP) untuk validasi foto profil penghuni
+    implementation("com.google.mlkit:face-detection:16.1.7")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
     debugImplementation("androidx.compose.ui:ui-tooling")

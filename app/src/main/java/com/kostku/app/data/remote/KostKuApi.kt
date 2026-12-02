@@ -70,6 +70,11 @@ interface KostKuApi {
     @GET("my/profile")
     suspend fun myProfile(): Response<ApiEnvelope<TenantDto>>
 
+    /** Penghuni mengunggah foto profil (multipart: photo). */
+    @Multipart
+    @POST("my/profile/photo")
+    suspend fun uploadMyPhoto(@Part photo: MultipartBody.Part): Response<ApiEnvelope<TenantDto>>
+
     @PUT("my/profile")
     suspend fun updateMyProfile(@Body body: UpdateMyProfileRequest): Response<ApiEnvelope<TenantDto>>
 

@@ -35,7 +35,7 @@
         <!-- Tampilan notifikasi saat aplikasi tertutup / di latar belakang -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="kostku_umum" />
+            android:value="kostku_suara" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_kostku" />

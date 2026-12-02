@@ -34,6 +34,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.YearMonth
 
+/** Status foto profil penghuni: diperiksa sekali setiap aplikasi dibuka. */
+enum class PhotoGate { CHECKING, REQUIRED, DONE }
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class TenantViewModel(
     private val repo: KostRepository,
@@ -157,6 +160,30 @@ class TenantViewModel(
     /** Ambil data diri lengkap (termasuk NIK) dari server. */
     fun loadProfile() {
         viewModelScope.launch { repo.fetchMyProfile() }
+    }
+
+    // ---- Foto profil wajib ----
+    private val _photoGate = MutableStateFlow(PhotoGate.CHECKING)
+    val photoGate: StateFlow<PhotoGate> = _photoGate.asStateFlow()
+
+    /** Cek ke server apakah penghuni sudah punya foto profil. Jika server tak terjangkau, aplikasi tidak dikunci. */
+    fun checkPhoto() {
+        viewModelScope.launch {
+            // Foto sudah ada di data HP → aplikasi langsung bisa dipakai, sambil memastikan ke server.
+            if (!repo.cachedTenant(tenantId)?.photoUrl.isNullOrBlank()) _photoGate.value = PhotoGate.DONE
+            repo.fetchMyProfile()
+                .onSuccess { _photoGate.value = if (it.photoUrl.isNullOrBlank()) PhotoGate.REQUIRED else PhotoGate.DONE }
+                .onFailure { if (_photoGate.value == PhotoGate.CHECKING) _photoGate.value = PhotoGate.DONE }
+        }
+    }
+
+    /** Unggah foto profil yang sudah lolos pemeriksaan wajah. */
+    fun uploadPhoto(path: String, onResult: (Result<TenantEntity>) -> Unit) {
+        viewModelScope.launch {
+            val r = repo.uploadMyPhoto(path)
+            r.onSuccess { _photoGate.value = PhotoGate.DONE }
+            onResult(r)
+        }
     }
 
     fun updateProfile(name: String, phone: String, onResult: (Result<TenantEntity>) -> Unit) {

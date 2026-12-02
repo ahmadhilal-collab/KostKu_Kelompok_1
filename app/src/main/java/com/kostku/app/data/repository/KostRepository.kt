@@ -258,11 +258,18 @@ class KostRepository(
             // Kamar ini milik penghuni yang sedang login, jadi pastikan datanya tercatat.
             val self = room.tenant
             if (self != null && self.id == tenantId) {
+                val fresh = partialTenant(
+                    id = self.id, name = self.name, roomId = room.id, phone = self.phone,
+                    entryDate = self.entryDate, monthlyRate = room.monthlyRate, active = true
+                )
+                // Data lengkap (NIK, foto profil) dari /my/profile jangan sampai terhapus.
+                val existing = tenantDao.getById(self.id)
                 tenantDao.upsert(
-                    partialTenant(
-                        id = self.id, name = self.name, roomId = room.id, phone = self.phone,
-                        entryDate = self.entryDate, monthlyRate = room.monthlyRate, active = true
-                    )
+                    existing?.copy(
+                        name = fresh.name, phone = fresh.phone.ifBlank { existing.phone }, roomId = fresh.roomId,
+                        entryDate = if (fresh.entryDate > 0) fresh.entryDate else existing.entryDate,
+                        monthlyRate = fresh.monthlyRate, active = true
+                    ) ?: fresh
                 )
             }
             paymentDao.deleteTenantExcept(tenantId, payments.map { it.id })
@@ -437,6 +444,19 @@ class KostRepository(
     suspend fun fetchMyProfile(): Result<TenantEntity> = runCatching {
         val entity = client.call { this.myProfile() }.toEntity()
         tenantDao.upsert(entity)
+        entity
+    }
+
+    /** Data penghuni yang tersimpan di HP (tanpa internet). */
+    suspend fun cachedTenant(id: Long): TenantEntity? = tenantDao.getById(id)
+
+    /** Penghuni mengunggah foto profil (sudah lolos pemeriksaan wajah di HP). */
+    suspend fun uploadMyPhoto(path: String): Result<TenantEntity> = runCatching {
+        val file = File(path)
+        val part = MultipartBody.Part.createFormData("photo", file.name, file.asRequestBody(JPEG))
+        val entity = client.call { this.uploadMyPhoto(part) }.toEntity()
+        tenantDao.upsert(entity)
+        file.delete()
         entity
     }
 

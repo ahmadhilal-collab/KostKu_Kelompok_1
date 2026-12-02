@@ -1,5 +1,11 @@
 package com.kostku.app.ui.screens.tenant
 
+import com.kostku.app.ui.theme.Green700
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,6 +71,7 @@ object TenantRoutes {
     const val PAY = "t_pay/{id}?cash={cash}"
     fun pay(id: Long, cash: Boolean = false) = "t_pay/$id?cash=$cash"
     const val PROFILE_EDIT = "t_profile_edit"
+    const val PROFILE_PHOTO = "t_profile_photo"
 }
 
 private val tenantTabs = listOf(
@@ -136,8 +143,27 @@ fun TenantShell(session: Session, onLogout: () -> Unit) {
     val route = entry?.destination?.route
     val showBar = tenantTabs.any { it.route == route }
 
+    // Setelah login: penghuni yang belum punya foto profil diarahkan memasang foto wajahnya dulu.
+    val photoGate by vm.photoGate.collectAsStateWithLifecycle()
+    LaunchedEffect(vm) { vm.checkPhoto() }
+
     CompositionLocalProvider(LocalNotifier provides notify) {
-        Scaffold(
+      when (photoGate) {
+        PhotoGate.CHECKING -> {
+            Box(Modifier.fillMaxSize().background(AppBackground), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Green700)
+            }
+        }
+        PhotoGate.REQUIRED -> {
+            Scaffold(containerColor = AppBackground, snackbarHost = { SnackbarHost(snackbar) }) { inner ->
+                ProfilePhotoScreen(
+                    vm = vm, session = live, mandatory = true,
+                    onDone = {}, onLogout = onLogout,
+                    modifier = Modifier.padding(inner)
+                )
+            }
+        }
+        PhotoGate.DONE -> Scaffold(
             containerColor = AppBackground,
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
@@ -161,7 +187,9 @@ fun TenantShell(session: Session, onLogout: () -> Unit) {
                         roleLabel = "Penghuni",
                         onLogout = onLogout,
                         onReplayTour = { nav.navigateTab(TenantRoutes.HOME, TenantRoutes.HOME) },
-                        onEditProfile = { nav.navigate(TenantRoutes.PROFILE_EDIT) }
+                        onEditProfile = { nav.navigate(TenantRoutes.PROFILE_EDIT) },
+                        photoUrl = profile?.photoUrl,
+                        onChangePhoto = { nav.navigate(TenantRoutes.PROFILE_PHOTO) }
                     )
                 }
                 composable(TenantRoutes.NOTICE) { NoticeScreen(vm, live, nav) }
@@ -180,6 +208,9 @@ fun TenantShell(session: Session, onLogout: () -> Unit) {
                     )
                 }
                 composable(TenantRoutes.PROFILE_EDIT) { ProfileEditScreen(vm, nav) }
+                composable(TenantRoutes.PROFILE_PHOTO) {
+                    ProfilePhotoScreen(vm = vm, session = live, mandatory = false, onDone = { nav.popBackStack() })
+                }
                 composable(
                     TenantRoutes.RECEIPT,
                     arguments = listOf(navArgument("id") { type = NavType.LongType })
@@ -192,5 +223,6 @@ fun TenantShell(session: Session, onLogout: () -> Unit) {
                 }
             }
         }
+      }
     }
 }

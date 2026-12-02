@@ -17,7 +17,7 @@ import androidx.room.RoomDatabase
     ],
     // Versi 2: database lokal kini hanya salinan (cache) dari server; data lama versi 1 dibuang.
     // Versi 3: kolom bukti transfer pada tagihan (salinan dibangun ulang dari server).
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

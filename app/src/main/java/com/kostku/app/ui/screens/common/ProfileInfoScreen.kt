@@ -1,5 +1,7 @@
 package com.kostku.app.ui.screens.common
 
+import androidx.compose.foundation.clickable
+import com.kostku.app.ui.components.ProfileAvatar
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +55,11 @@ fun ProfileInfoScreen(
     /** Dipanggil saat "Ulangi Panduan Aplikasi" diketuk: shell berpindah ke tab Beranda. */
     onReplayTour: () -> Unit = {},
     /** Jika diisi (penghuni), tampil kartu "Ubah data diri". */
-    onEditProfile: (() -> Unit)? = null
+    onEditProfile: (() -> Unit)? = null,
+    /** Foto profil (penghuni). */
+    photoUrl: String? = null,
+    /** Jika diisi (penghuni), foto bisa diketuk untuk diganti. */
+    onChangePhoto: (() -> Unit)? = null
 ) {
     var confirm by remember { mutableStateOf(false) }
     val tour = LocalTourController.current
@@ -65,7 +71,10 @@ fun ProfileInfoScreen(
         // Profile Card
         AppCard(Modifier.fillMaxWidth().entrance(1)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                InitialsAvatar(session.name, size = 56.dp)
+                ProfileAvatar(
+                    photoUrl, session.name, 64.dp,
+                    modifier = if (onChangePhoto != null) Modifier.clickable { onChangePhoto() } else Modifier
+                )
                 Spacer(Modifier.width(16.dp))
                 Column {
                     Text(session.name, style = MaterialTheme.typography.titleLarge, color = Ink900)
@@ -74,6 +83,13 @@ fun ProfileInfoScreen(
                         roleLabel + (session.label?.let { " • $it" } ?: ""),
                         style = MaterialTheme.typography.bodyMedium, color = Ink600
                     )
+                    if (onChangePhoto != null) {
+                        Text(
+                            "Ubah foto profil",
+                            style = MaterialTheme.typography.labelLarge, color = Green700,
+                            modifier = Modifier.padding(top = 4.dp).clickable { onChangePhoto() }
+                        )
+                    }
                 }
             }
         }

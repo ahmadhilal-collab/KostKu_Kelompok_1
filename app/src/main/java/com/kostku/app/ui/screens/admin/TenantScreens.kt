@@ -1,5 +1,6 @@
 package com.kostku.app.ui.screens.admin
 
+import com.kostku.app.ui.components.ProfileAvatar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -156,7 +157,7 @@ fun TenantListScreen(vm: AdminViewModel, nav: NavHostController) {
             items(filtered, key = { it.tenant.id }) { item ->
                 AppCard(Modifier.fillMaxWidth(), onClick = { nav.navigate(AdminRoutes.tenant(item.tenant.id)) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        InitialsAvatar(item.tenant.name)
+                        ProfileAvatar(item.tenant.photoUrl, item.tenant.name, 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.tenant.name, style = MaterialTheme.typography.titleSmall, color = Ink900)
@@ -301,7 +302,7 @@ fun TenantDetailScreen(tenantId: Long, vm: AdminViewModel, nav: NavHostControlle
         val room = rooms.firstOrNull { it.room.id == t.roomId }?.room
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                InitialsAvatar(t.name, size = 60.dp)
+                ProfileAvatar(t.photoUrl, t.name, 60.dp)
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text(t.name, style = MaterialTheme.typography.headlineSmall, color = Ink900)

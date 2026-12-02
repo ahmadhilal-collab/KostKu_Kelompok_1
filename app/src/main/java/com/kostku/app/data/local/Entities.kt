@@ -62,7 +62,9 @@ data class TenantEntity(
     val roomId: Long,
     val entryDate: Long,
     val monthlyRate: Long,
-    val active: Boolean = true
+    val active: Boolean = true,
+    /** URL foto profil (dari server). */
+    val photoUrl: String? = null
 )
 
 @Entity(

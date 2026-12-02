@@ -45,9 +45,9 @@ class AuthRepository(
         startSession(data)
     }
 
-    suspend fun loginTenant(name: String, nik: String, phone: String): Result<Unit> = runCatching {
+    suspend fun loginTenant(phone: String): Result<Unit> = runCatching {
         val data = client.call {
-            this.loginTenant(LoginTenantRequest(name.trim(), nik.trim(), PhoneUtils.normalize(phone)))
+            this.loginTenant(LoginTenantRequest(PhoneUtils.normalize(phone)))
         }
         startSession(data)
     }

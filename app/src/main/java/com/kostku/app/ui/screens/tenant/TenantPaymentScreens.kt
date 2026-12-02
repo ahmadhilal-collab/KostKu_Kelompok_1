@@ -1,5 +1,6 @@
 package com.kostku.app.ui.screens.tenant
 
+import com.kostku.app.ui.components.ProfileAvatar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -368,7 +369,19 @@ fun ProfileEditScreen(vm: TenantViewModel, nav: NavHostController) {
         val changed = name.trim() != p.name || phone != p.phone
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            PageHeader("Data diri", "Pastikan nama dan nomor HP sesuai, karena dipakai untuk login dan dihubungi pengelola.")
+            PageHeader("Data diri", "Pastikan nomor HP sesuai, karena dipakai untuk login dan dihubungi pengelola.")
+            Spacer(Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProfileAvatar(p.photoUrl, p.name, 72.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Foto profil", style = MaterialTheme.typography.titleSmall, color = Ink900)
+                    Text("Wajah harus terlihat jelas.", style = MaterialTheme.typography.bodySmall, color = Ink600)
+                }
+                TextButton(onClick = { nav.navigate(TenantRoutes.PROFILE_PHOTO) }, enabled = !saving) {
+                    Text("Ubah foto", color = Green700)
+                }
+            }
             Spacer(Modifier.height(20.dp))
             KostKuTextField("Nama lengkap", name, { name = it; errors = errors - "name" }, "Nama sesuai KTP", error = errors["name"], enabled = !saving)
             Spacer(Modifier.height(16.dp))
@@ -387,7 +400,7 @@ fun ProfileEditScreen(vm: TenantViewModel, nav: NavHostController) {
             }
             Spacer(Modifier.height(16.dp))
             if (changed) {
-                InfoNote("Setelah disimpan, gunakan nama dan nomor HP baru ini saat login berikutnya.")
+                InfoNote("Setelah disimpan, gunakan nomor HP baru ini saat login berikutnya.")
                 Spacer(Modifier.height(12.dp))
             }
             ErrorBanner(failure)

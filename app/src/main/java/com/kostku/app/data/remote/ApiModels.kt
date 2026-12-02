@@ -33,9 +33,8 @@ data class RegisterAdminRequest(
     @SerializedName("secret_code") val secretCode: String
 )
 
+/** Penghuni login cukup dengan nomor HP yang dicatat pengelola. */
 data class LoginTenantRequest(
-    @SerializedName("name") val name: String,
-    @SerializedName("nik") val nik: String,
     @SerializedName("phone") val phone: String
 )
 
@@ -126,6 +125,8 @@ data class TenantDto(
     @SerializedName("entry_date") val entryDate: String,
     @SerializedName("monthly_rate") val monthlyRate: Long,
     @SerializedName("active") val active: Boolean,
+    /** URL foto profil penghuni; null bila belum diunggah. */
+    @SerializedName("photo_url") val photoUrl: String? = null,
     /** Hanya ada di GET /tenants/{id} */
     @SerializedName("payments") val payments: List<PaymentDto>?
 )

@@ -61,14 +61,11 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         submit { repository.registerAdmin(name, phone, password, secret) }
     }
 
-    fun loginTenant(name: String, nik: String, phone: String) {
-        val errors = buildMap {
-            if (name.trim().length < 3) put(AuthField.NAME, "Nama sesuai identitas wajib diisi")
-            if (!Validators.isValidNik(nik)) put(AuthField.NIK, "NIK harus 16 digit angka")
-            if (!Validators.isValidPhone(phone)) put(AuthField.PHONE, "Nomor HP tidak valid (contoh: 0812xxxxxxxx)")
+    fun loginTenant(phone: String) {
+        if (!Validators.isValidPhone(phone)) {
+            return setErrors(mapOf(AuthField.PHONE to "Nomor HP tidak valid (contoh: 0812xxxxxxxx)"))
         }
-        if (errors.isNotEmpty()) return setErrors(errors)
-        submit { repository.loginTenant(name, nik, phone) }
+        submit { repository.loginTenant(phone) }
     }
 
     fun loadOwnerPhone() {

@@ -1,9 +1,10 @@
 package com.kostku.app.ui.screens.tenant
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.TextButton
+import com.kostku.app.ui.components.PhotoSourceSheet
+import com.kostku.app.ui.components.ProfileAvatar
+import com.kostku.app.ui.components.rememberPhotoPicker
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,20 +29,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.kostku.app.data.local.Session
 import com.kostku.app.ui.components.AppCard
 import com.kostku.app.ui.components.DropdownField
-import com.kostku.app.ui.components.InitialsAvatar
 import com.kostku.app.ui.components.KostKuTextField
 import com.kostku.app.ui.components.LocalNotifier
 import com.kostku.app.ui.components.PageHeader
@@ -55,8 +53,6 @@ import com.kostku.app.ui.theme.Ink400
 import com.kostku.app.ui.theme.Ink600
 import com.kostku.app.ui.theme.Ink900
 import com.kostku.app.util.Fmt
-import com.kostku.app.util.ImageStorage
-import kotlinx.coroutines.launch
 import java.io.File
 
 private val categories = listOf("AC", "Keran/Air", "Listrik", "Bangunan")
@@ -65,27 +61,22 @@ private val categories = listOf("AC", "Keran/Air", "Listrik", "Bangunan")
 fun TenantRepairScreen(vm: TenantViewModel, session: Session) {
     val reports by vm.reports.collectAsStateWithLifecycle()
     val room by vm.room.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val notify = LocalNotifier.current
 
     var category by remember { mutableStateOf<String?>(null) }
     var description by remember { mutableStateOf("") }
     var photoPath by remember { mutableStateOf<String?>(null) }
-    var importing by remember { mutableStateOf(false) }
+    var showSource by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var errors by remember { mutableStateOf(emptyMap<String, String>()) }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
-        if (uri != null) {
-            importing = true
-            scope.launch {
-                val path = ImageStorage.importImage(context, uri, "report")
-                importing = false
-                if (path != null) photoPath = path else notify("Foto tidak dapat dibaca. Coba foto lain.")
-            }
-        }
-    }
+    val profile by vm.profile.collectAsStateWithLifecycle()
+    val picker = rememberPhotoPicker(
+        prefix = "report",
+        onError = { notify(it) },
+        onPicked = { photoPath = it }
+    )
+    val importing = picker.importing
 
     fun submit() {
         val e = buildMap {
@@ -118,7 +109,7 @@ fun TenantRepairScreen(vm: TenantViewModel, session: Session) {
         // Profile Mini Card
         AppCard(Modifier.fillMaxWidth().entrance(1)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                InitialsAvatar(session.name, size = 44.dp)
+                ProfileAvatar(profile?.photoUrl, session.name, 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(session.name, style = MaterialTheme.typography.titleSmall, color = Ink900)
@@ -151,9 +142,7 @@ fun TenantRepairScreen(vm: TenantViewModel, session: Session) {
         Box(
             Modifier.fillMaxWidth().height(150.dp).dashedBorder(Green700.copy(alpha = 0.5f))
                 .clip(RoundedCornerShape(16.dp))
-                .clickable(enabled = !importing) {
-                    launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                },
+                .clickable(enabled = !importing && !sending) { showSource = true },
             contentAlignment = Alignment.Center
         ) {
             val path = photoPath
@@ -166,10 +155,25 @@ fun TenantRepairScreen(vm: TenantViewModel, session: Session) {
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Outlined.PhotoCamera, null, tint = Green700)
                     Spacer(Modifier.height(6.dp))
-                    Text("Ketuk untuk unggah foto", style = MaterialTheme.typography.labelLarge, color = Green700)
+                    Text("Ketuk untuk ambil foto / pilih dari album", style = MaterialTheme.typography.labelLarge, color = Green700)
                     Text("JPG atau PNG • dikompres otomatis", style = MaterialTheme.typography.bodySmall, color = Ink400)
                 }
             }
+        }
+        if (photoPath != null && !importing) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { showSource = true }, enabled = !sending) { Text("Ganti foto", color = Green700) }
+                TextButton(onClick = { photoPath = null }, enabled = !sending) { Text("Hapus", color = Ink600) }
+            }
+        }
+        if (showSource) {
+            PhotoSourceSheet(
+                title = "Foto kerusakan",
+                subtitle = "Ambil foto langsung atau pilih dari album HP Anda.",
+                onDismiss = { showSource = false },
+                onCamera = { showSource = false; picker.openCamera() },
+                onGallery = { showSource = false; picker.openGallery() }
+            )
         }
         Spacer(Modifier.height(16.dp))
         KostKuTextField(

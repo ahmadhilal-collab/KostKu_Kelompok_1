@@ -1,5 +1,6 @@
 package com.kostku.app.ui.screens.admin
 
+import com.kostku.app.ui.components.ProfileAvatar
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -195,7 +196,7 @@ fun RoomDetailScreen(roomId: Long, vm: AdminViewModel, nav: NavHostController) {
                 Spacer(Modifier.height(12.dp))
                 AppCard(Modifier.fillMaxWidth(), onClick = { nav.navigate(AdminRoutes.tenant(tenant.id)) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        InitialsAvatar(tenant.name)
+                        ProfileAvatar(tenant.photoUrl, tenant.name, 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(tenant.name, style = MaterialTheme.typography.titleSmall, color = Ink900)
